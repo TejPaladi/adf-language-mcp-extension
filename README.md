@@ -95,6 +95,9 @@ tests/          offline tests
 - Translation errors are a separate risk. The loader rejects translations that change a number.
 - Don't compare these numbers with the paper's numbers unless model, temperature, and scoring match.
 
-## Credits
+## Citation
 
-The ADF code and data are by Garimella, Srivastava, and Sheth. Source: <https://github.com/Ritvik-G/adf>. Their MIT license and citation file are kept unchanged. Files in `extension/` and `tests/` are my work. See [NOTICE.md](NOTICE.md).
+1. R. Garimella, B. Srivastava, and A. Sheth. *Doing Less with More: A First-Principles Exploration of the Suitability of Agentic Computing over Alternative Architectural Choices.* arXiv:2610.23921, 2026. Code: <https://github.com/Ritvik-G/adf>
+2. A. Patel, S. Bhattamishra, and N. Goyal. *Are NLP Models really able to Solve Simple Math Word Problems?* NAACL, 2021. (SVAMP dataset)
+
+`upstream_adf/` is an unchanged copy of the ADF code (MIT license). See [NOTICE.md](NOTICE.md).
