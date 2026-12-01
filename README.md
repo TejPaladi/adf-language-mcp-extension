@@ -2,7 +2,7 @@
 
 **Research question:** If a model gets a math word problem instead of the equation, does it still solve it, and does the language of the problem matter?
 
-This project extends the ADF arithmetic benchmark from *Doing Less with More* (Garimella, Srivastava, and Sheth, 2026). It uses only the 1,000 corrected SVAMP problems. No health data is involved.
+This project extends the ADF arithmetic benchmark from *Doing Less with More* (Garimella, Srivastava, and Sheth, 2026). It uses only the 1,000 corrected SVAMP problems.
 
 ## Key findings
 
