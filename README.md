@@ -126,13 +126,6 @@ results/        saved runs and one report per experiment
 tests/          offline tests
 ```
 
-## Limitations
-
-- The language pilot uses only 20 problems, and its machine translations are unreviewed, so model skill and translation quality are mixed together.
-- Temperature 0 makes runs repeatable but gives one answer per problem.
-- A "format failure" can contain the right number (for example `ANSWER: 70.0`). The strict ADF scorer counts it as wrong.
-- These numbers should not be compared with the ADF paper's unless the model, temperature and scoring match.
-
 ## Citation
 
 1. R. Garimella, B. Srivastava, and A. Sheth. *Doing Less with More: A First-Principles Exploration of the Suitability of Agentic Computing over Alternative Architectural Choices.* arXiv:2610.23921, 2026. Code: <https://github.com/Ritvik-G/adf>
