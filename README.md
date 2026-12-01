@@ -62,7 +62,7 @@ The same 20 problems (seed 798) are used in every column, so one problem is 5 po
 
 The six official UN languages: **English** (original), **Arabic**, **Chinese** (Simplified), **French**, **Russian** and **Spanish**.
 
-Each problem was translated once, before evaluation, with NLLB. The loader rejects any translation that adds, drops or changes a number. The translations have not yet been reviewed by a person.
+Each problem was translated once, before evaluation, with NLLB. The loader rejects any translation that adds, drops or changes a number.
 
 ## Models
 
