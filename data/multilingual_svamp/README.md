@@ -7,7 +7,7 @@ or equations: evaluation always uses the unchanged records in
 
 ## Languages
 
-The experiment uses the six official UN languages:
+The experiment uses the six official UN languages plus two Indian languages, Hindi and Telugu:
 
 | Code | Language | File |
 | --- | --- | --- |
@@ -17,6 +17,8 @@ The experiment uses the six official UN languages:
 | `fr` | French | `svamp_fr.json` |
 | `ru` | Russian | `svamp_ru.json` |
 | `es` | Spanish | `svamp_es.json` |
+| `hi` | Hindi | `svamp_hi.json` |
+| `te` | Telugu | `svamp_te.json` |
 
 Each non-English file must have this structure:
 
@@ -45,7 +47,7 @@ requirements before a run begins.
 
 Translation at inference time would introduce an unmeasured translation model
 into each model call and make a run hard to reproduce. Instead, generate,
-inspect, and freeze the five non-English files before evaluating any target
+inspect, and freeze the non-English files before evaluating any target
 model. `extension/prepare_multilingual_svamp.py` provides a reproducible
 optional NLLB generation workflow; its output still needs a documented quality
 check before it is treated as benchmark data. After that check, set

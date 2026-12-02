@@ -17,7 +17,11 @@ INPUTS = (
     ("fr", "French"),
     ("ru", "Russian"),
     ("es", "Spanish"),
+    ("hi", "Hindi"),
+    ("te", "Telugu"),
 )
+UN_LANGUAGES = ("en", "ar", "zh", "fr", "ru", "es")
+INDIAN_LANGUAGES = ("hi", "te")
 
 
 def parse_args() -> argparse.Namespace:
@@ -105,24 +109,25 @@ def render(runs: dict[str, dict[str, dict[str, Any]]]) -> str:
         "",
         "## Strict answer accuracy",
         "",
-        "| Model | Equation | English | Arabic | Chinese | French | Russian | Spanish | Word-language mean |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| Model | " + " | ".join(name for _, name in INPUTS) + " | UN-language mean | Hindi + Telugu mean |",
+        "| --- | " + " | ".join("---:" for _ in INPUTS) + " | ---: | ---: |",
     ]
 
     for model in model_order:
         model_runs = runs[model]
         accuracies = {code: float(model_runs[code]["summary"]["accuracy_percent"]) for code, _ in INPUTS}
-        word_mean = sum(accuracies[code] for code, _ in INPUTS if code != "equation") / 6
+        un_mean = sum(accuracies[code] for code in UN_LANGUAGES) / len(UN_LANGUAGES)
+        indian_mean = sum(accuracies[code] for code in INDIAN_LANGUAGES) / len(INDIAN_LANGUAGES)
         lines.append(
             f"| `{model}` | "
             + " | ".join(percent(accuracies[code]) for code, _ in INPUTS)
-            + f" | {percent(word_mean)} |"
+            + f" | {percent(un_mean)} | {percent(indian_mean)} |"
         )
 
     lines.extend(
         [
             "",
-            "## Agent diagnostics across all 140 attempts per model",
+            f"## Agent diagnostics across all {20 * len(INPUTS)} attempts per model",
             "",
             "Tool-use compliance is the share of attempts that made at least one actual MCP tool call. A tool error "
             "is counted separately and can occur after a model attempted a call.",
@@ -155,9 +160,12 @@ def render(runs: dict[str, dict[str, dict[str, Any]]]) -> str:
             "## What the pilot shows",
             "",
             "- Granite and Qwen3.5 both reached 100% on equation input. Granite had the strongest mean across the six "
-            "word-problem languages (52.5%), followed by Qwen3.5 (41.7%).",
+            "UN word-problem languages (52.5%), followed by Qwen3.5 (41.7%).",
+            "- Hindi and Telugu were added later with the same translation model and number check. Granite scored 60% "
+            "in Hindi and 65% in Telugu, higher than in any other non-English language; Qwen3.5 scored 50% and 30%. "
+            "With 20 problems, one problem is 5 points, so these differences are small.",
             "- Accuracy alone does not describe agent quality. Granite used MCP tools in every attempt with no tool "
-            "errors. Phi4-mini made no actual tool calls in any of its 140 attempts. Llama models often called tools "
+            "errors. Phi4-mini made no actual tool calls in any of its 180 attempts. Llama models often called tools "
             "but frequently violated the final number-only response contract.",
             "- A format failure is not automatically wrong arithmetic. Examples include `ANSWER: 70.0`, a sentence "
             "containing the result, or a JSON-looking tool request emitted as plain text rather than as a tool call. "
@@ -165,13 +173,13 @@ def render(runs: dict[str, dict[str, dict[str, Any]]]) -> str:
             "",
             "## Limits",
             "",
-            "This is a preliminary model-behavior pilot, not a language ranking. It uses only 20 problems, and the five "
+            "This is a preliminary model-behavior pilot, not a language ranking. It uses only 20 problems, and the seven "
             "non-English corpora are machine-generated NLLB translations whose numeric literals were validated but whose "
             "linguistic quality has not yet been human-reviewed. Model capability and translation quality are therefore "
             "confounded. The hosted Groq model was not included; this table deliberately compares the local MCP-agent "
             "models from the ADF configuration without requiring an API key.",
             "",
-            "All 35 raw JSON files in this directory contain the individual outcomes and tool-use traces.",
+            "All 45 raw JSON files in this directory contain the individual outcomes and tool-use traces.",
         ]
     )
     return "\n".join(lines) + "\n"

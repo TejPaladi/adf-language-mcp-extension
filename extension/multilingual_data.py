@@ -25,6 +25,8 @@ LANGUAGES: dict[str, str] = {
     "fr": "French",
     "ru": "Russian",
     "es": "Spanish",
+    "hi": "Hindi",
+    "te": "Telugu",
 }
 TRANSLATED_LANGUAGE_CODES = tuple(code for code in LANGUAGES if code != "en")
 NUMBER_PATTERN = re.compile(r"(?<![A-Za-z0-9_])[+-]?\d+(?:\.\d+)?(?![A-Za-z0-9_])")

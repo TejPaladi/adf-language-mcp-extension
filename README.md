@@ -7,7 +7,7 @@ This project extends the ADF arithmetic benchmark from *Doing Less with More* (G
 ## Key findings
 
 - **Word problems cost accuracy.** With the equation, the best agents scored 98–100%. With the English word problem, they scored 78–82%. A prompt control shows this drop comes from the word problem itself, not from the longer prompt.
-- **Other languages cost more.** In a 20-problem pilot, Granite scored 85% in English but 40–55% in Arabic, Chinese, French, Russian and Spanish.
+- **Other languages cost more.** In a 20-problem pilot, Granite scored 85% in English but 40–55% in Arabic, Chinese, French, Russian and Spanish, and 60–65% in Hindi and Telugu.
 - **Tools help only models that use them well.** As an MCP agent, Granite rose from 66.9% to 82.3% on English. Phi-4 Mini fell from 45.7% to 0.2% because it never called a tool, and Llama 3B fell from 34.2% to 1.6% because of format failures.
 
 ## Example
@@ -28,7 +28,7 @@ The tools, the agent loop and the scorer are reused from ADF without changes. On
 | | ADF agent (*Doing Less with More*) | This project's agent |
 | --- | --- | --- |
 | Input | Equation, e.g. `QUESTION: ( 8.0 - 7.0 )` | Word problem (body + question), with no equation |
-| Languages | Equation only | English, Arabic, Chinese, French, Russian, Spanish |
+| Languages | Equation only | English, Arabic, Chinese, French, Russian, Spanish, Hindi, Telugu |
 | Model's job | Call a tool for each operation in the equation | Read the problem, choose the numbers and operations, then call the tools |
 | System prompt | "You are a calculator agent. Use the provided tools for every arithmetic operation, one operation per tool call. When you have the final result, reply with ONLY the final numerical value…" | Same, plus: *The word problem may be written in any provided language. Read it and determine the arithmetic needed.* and *Do not calculate an operation yourself.* |
 | MCP tools | `add`, `subtract`, `multiply`, `divide` | Same server, unchanged |
@@ -38,7 +38,7 @@ The tools, the agent loop and the scorer are reused from ADF without changes. On
 
 ```text
 ADF:           equation  ──►  LLM ⇄ MCP calculator tools  ──►  number
-This project:  word problem (any of 6 languages)  ──►  LLM ⇄ same MCP tools  ──►  number
+This project:  word problem (any of 8 languages)  ──►  LLM ⇄ same MCP tools  ──►  number
 ```
 
 Because the prompt also changed, Experiment 5 gives the ADF equation input with the new prompt. This separates the prompt's effect from the word problem's effect.
@@ -50,7 +50,7 @@ Because the prompt also changed, Experiment 5 gives the ADF equation input with 
 | 1 | Smoke test | Equation vs. English | `gpt-oss-20b` (Groq) | 10 | 0.7 | [comparison.md](results/comparison.md) |
 | 2 | Full agent run | Equation vs. English | 5 local MCP agents | 1,000 | 0 | [full_1000_agent…](results/full_1000_agent_equation_vs_english_T0/README.md) |
 | 3 | Direct baseline | Equation vs. English | 5 local models, no tools | 1,000 | 0 and 0.7 | [full_1000_direct…](results/full_1000_direct_equation_vs_english/README.md) |
-| 4 | Language pilot | Equation + 6 languages | 5 local MCP agents | 20 | 0 | [pilot_20…](results/pilot_20_seed798_all_agent_models_T0/README.md) |
+| 4 | Language pilot | Equation + 8 languages | 5 local MCP agents | 20 | 0 | [pilot_20…](results/pilot_20_seed798_all_agent_models_T0/README.md) |
 | 5 | Prompt control | Equation, word-problem prompt | 5 local MCP agents | 1,000 | 0 | [prompt_control…](results/full_1000_agent_equation_prompt_control_T0/README.md) |
 
 Every experiment keeps the problems, the scorer and the step limit fixed. Only the model, the input form or the language changes.
@@ -85,21 +85,21 @@ The word-problem agent uses a slightly longer system prompt than ADF. To check w
 
 For Granite and Qwen 3.5 the prompt makes no real difference, so their drop on English comes from reading the word problem. For Phi-4 Mini and Llama 3B the longer prompt alone lowers accuracy, so part of their drop is a prompt effect.
 
-### Six languages, 20-problem pilot (MCP agent, temperature 0)
+### Eight languages, 20-problem pilot (MCP agent, temperature 0)
 
-| Model | Equation | English | Arabic | Chinese | French | Russian | Spanish | Language mean |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `llama3.2:1b` | 0% | 5% | 10% | 0% | 0% | 0% | 5% | 3.3% |
-| `llama3.2:3b` | 20% | 0% | 0% | 0% | 0% | 0% | 0% | 0% |
-| `phi4-mini:3.8b` | 75% | 0% | 0% | 0% | 0% | 0% | 0% | 0% |
-| `qwen3.5:4b` | 100% | 80% | 35% | 15% | 30% | 35% | 55% | 41.7% |
-| `granite4:3b` | 100% | 85% | 45% | 40% | 40% | 50% | 55% | **52.5%** |
+| Model | Equation | English | Arabic | Chinese | French | Russian | Spanish | Hindi | Telugu | UN mean | Hindi + Telugu mean |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `llama3.2:1b` | 0% | 5% | 10% | 0% | 0% | 0% | 5% | 5% | 0% | 3.3% | 2.5% |
+| `llama3.2:3b` | 20% | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0% |
+| `phi4-mini:3.8b` | 75% | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0% |
+| `qwen3.5:4b` | 100% | 80% | 35% | 15% | 30% | 35% | 55% | 50% | 30% | 41.7% | 40% |
+| `granite4:3b` | 100% | 85% | 45% | 40% | 40% | 50% | 55% | 60% | 65% | **52.5%** | **62.5%** |
 
-The same 20 problems (seed 798) are used in every column, so one problem is 5 points. "Language mean" averages the six word-problem languages.
+The same 20 problems (seed 798) are used in every column, so one problem is 5 points. "UN mean" averages the six UN languages (English included); the last column averages Hindi and Telugu.
 
 ## Languages
 
-The six official UN languages: **English** (original), **Arabic**, **Chinese** (Simplified), **French**, **Russian** and **Spanish**.
+The six official UN languages: **English** (original), **Arabic**, **Chinese** (Simplified), **French**, **Russian** and **Spanish**, plus two Indian languages: **Hindi** and **Telugu**.
 
 Each problem was translated once, before evaluation, with NLLB. The loader rejects any translation that adds, drops or changes a number.
 

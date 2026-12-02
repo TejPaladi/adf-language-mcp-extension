@@ -205,6 +205,56 @@ class ModelMatrixTests(unittest.TestCase):
         self.assertEqual({job.temperature for job in jobs}, {0.0})
 
 
+class GroqRateLimitTests(unittest.TestCase):
+    def test_wait_time_is_read_from_groq_message(self) -> None:
+        from groq_limits import wait_seconds
+
+        self.assertAlmostEqual(wait_seconds("Please try again in 6.75s."), 6.75)
+        self.assertAlmostEqual(wait_seconds("Please try again in 1m26.4s."), 86.4)
+        self.assertAlmostEqual(wait_seconds("Please try again in 615ms."), 0.615)
+        self.assertEqual(wait_seconds("no hint"), 10.0)
+
+    def test_per_minute_limit_is_retried_and_daily_limit_pauses(self) -> None:
+        from groq_limits import RateLimitState, with_rate_limit_waits
+
+        replies = [
+            RuntimeError("HTTP 429: tokens per minute (TPM): Limit 8000. Please try again in 2s."),
+            "ok",
+        ]
+
+        def chat(messages, tools):
+            reply = replies.pop(0)
+            if isinstance(reply, Exception):
+                raise reply
+            return reply
+
+        state = RateLimitState()
+        slept: list[float] = []
+        wrapped = with_rate_limit_waits(chat, state, sleep=slept.append)
+        self.assertEqual(wrapped([], []), "ok")
+        self.assertEqual(state.retries, 1)
+        self.assertGreaterEqual(slept[0], 2.0)
+
+        def daily(messages, tools):
+            raise RuntimeError("HTTP 429: requests per day (RPD): Limit 1000. Please try again in 1m26.4s.")
+
+        state = RateLimitState()
+        with self.assertRaises(RuntimeError):
+            with_rate_limit_waits(daily, state, sleep=slept.append)([], [])
+        self.assertTrue(state.daily_limit_reached)
+
+    def test_other_http_errors_are_not_retried(self) -> None:
+        from groq_limits import RateLimitState, with_rate_limit_waits
+
+        def chat(messages, tools):
+            raise RuntimeError("HTTP 400: bad request")
+
+        state = RateLimitState()
+        with self.assertRaises(RuntimeError):
+            with_rate_limit_waits(chat, state, sleep=lambda s: None)([], [])
+        self.assertEqual(state.retries, 0)
+
+
 class SamplingTests(unittest.TestCase):
     def test_random_sample_is_reproducible_and_has_no_duplicate_rows(self) -> None:
         rows = [{"ID": str(index)} for index in range(100)]

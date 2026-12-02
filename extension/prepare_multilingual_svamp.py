@@ -42,6 +42,8 @@ NLLB_TARGETS = {
     "fr": "fra_Latn",
     "ru": "rus_Cyrl",
     "es": "spa_Latn",
+    "hi": "hin_Deva",
+    "te": "tel_Telu",
 }
 
 

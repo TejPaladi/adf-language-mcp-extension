@@ -1,0 +1,533 @@
+{
+  "run_id": "20261202T210428Z",
+  "created_at_utc": "2026-12-02T21:05:13.928383+00:00",
+  "architecture": "mcp_agent",
+  "condition": "language_extension",
+  "provider": "ollama",
+  "model": "granite4:3b",
+  "temperature": 0.0,
+  "input_language": {
+    "code": "hi",
+    "name": "Hindi",
+    "source": "data/multilingual_svamp/svamp_hi.json",
+    "file_sha256": "92d3e02af88d3c7983135204d03e7f9d174e57cf79799bda76e098d7512792d4",
+    "canonical_rows_sha256": "768d7bcfb83060cca2cf477edd848fbf482c964a75d01880c3c7ea3b4481af30",
+    "translation_metadata": {
+      "language": "hi",
+      "source_language": "en",
+      "source_rows_sha256": "768d7bcfb83060cca2cf477edd848fbf482c964a75d01880c3c7ea3b4481af30",
+      "translation_method": {
+        "backend": "NLLB",
+        "model": "facebook/nllb-200-distilled-600M",
+        "source_language_code": "eng_Latn",
+        "target_language_code": "hin_Deva",
+        "numeric_literals": "Protected before translation and restored verbatim afterward.",
+        "batch_size": 8,
+        "max_new_tokens": 256,
+        "device": "mps",
+        "generated_at_utc": "2026-12-02T20:48:01.168755+00:00",
+        "host": "macOS-26.6.2-arm64-arm-64bit-Mach-O"
+      },
+      "completed_records": 1000,
+      "expected_records": 1000,
+      "review_status": "machine-generated; human review required before evaluation"
+    },
+    "translation_use": "preliminary_machine_translated"
+  },
+  "system_prompt": "extension word-problem prompt",
+  "sample": {
+    "method": "random_without_replacement",
+    "seed": 798,
+    "records": 20,
+    "population_records": 1000
+  },
+  "upstream_source": "upstream_adf/ (unchanged vendored snapshot)",
+  "tool_server": "upstream_adf/code/mcp_server.py",
+  "tool_set": [
+    "add",
+    "subtract",
+    "multiply",
+    "divide"
+  ],
+  "scoring": "Unchanged upstream strict numeric scorer: direct numeric output equals ADF Answer.",
+  "runtime_policy": {
+    "checkpoint_every": 10,
+    "ollama_timeout_seconds": 30.0,
+    "max_consecutive_api_errors": 3,
+    "groq_service_tier": null,
+    "groq_rate_limit": null
+  },
+  "run_status": "completed",
+  "run_progress": {
+    "completed_records": 20,
+    "target_records": 20,
+    "elapsed_seconds": 45.838453
+  },
+  "summary": {
+    "records": 20,
+    "correct": 12,
+    "accuracy_percent": 60.0,
+    "outcomes": {
+      "correct": 12,
+      "wrong_answer": 7,
+      "format_failure": 1,
+      "api_error": 0
+    },
+    "wall_clock_seconds": 45.838453,
+    "average_latency_ms": 2291.923,
+    "agent": {
+      "llm_turns": 43,
+      "tool_calls": 23,
+      "tool_errors": 0,
+      "no_tool_answers": 0,
+      "max_steps_exceeded": 0
+    },
+    "provider_usage": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0
+    }
+  },
+  "attempts": [
+    {
+      "problem_id": "chal-384",
+      "operation_type": "Subtraction",
+      "input_kind": "svamp_body_plus_question",
+      "gold_answer": 70.0,
+      "raw_result": "265",
+      "outcome": "wrong_answer",
+      "latency_ms": 5882.225375,
+      "agent_stats": {
+        "llm_turns": 2,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "no_tool_answers": 0,
+        "max_steps_exceeded": 0,
+        "total_duration_ns": 5832230208,
+        "load_duration_ns": 2091765333,
+        "prompt_eval_count": 1227,
+        "prompt_eval_duration_ns": 2499208000,
+        "eval_count": 35,
+        "eval_duration_ns": 1223527000
+      }
+    },
+    {
+      "problem_id": "chal-455",
+      "operation_type": "Subtraction",
+      "input_kind": "svamp_body_plus_question",
+      "gold_answer": 1.0,
+      "raw_result": "1",
+      "outcome": "correct",
+      "latency_ms": 2024.762541,
+      "agent_stats": {
+        "llm_turns": 2,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "no_tool_answers": 0,
+        "max_steps_exceeded": 0,
+        "total_duration_ns": 2015049041,
+        "load_duration_ns": 2590208,
+        "prompt_eval_count": 1211,
+        "prompt_eval_duration_ns": 847294000,
+        "eval_count": 35,
+        "eval_duration_ns": 1151635000
+      }
+    },
+    {
+      "problem_id": "chal-64",
+      "operation_type": "Subtraction",
+      "input_kind": "svamp_body_plus_question",
+      "gold_answer": 2.0,
+      "raw_result": "18",
+      "outcome": "wrong_answer",
+      "latency_ms": 2179.652541,
+      "agent_stats": {
+        "llm_turns": 2,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "no_tool_answers": 0,
+        "max_steps_exceeded": 0,
+        "total_duration_ns": 2170816458,
+        "load_duration_ns": 2567208,
+        "prompt_eval_count": 1183,
+        "prompt_eval_duration_ns": 937201000,
+        "eval_count": 35,
+        "eval_duration_ns": 1219027000
+      }
+    },
+    {
+      "problem_id": "chal-773",
+      "operation_type": "Subtraction",
+      "input_kind": "svamp_body_plus_question",
+      "gold_answer": 7.0,
+      "raw_result": "-2",
+      "outcome": "wrong_answer",
+      "latency_ms": 2062.345459,
+      "agent_stats": {
+        "llm_turns": 2,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "no_tool_answers": 0,
+        "max_steps_exceeded": 0,
+        "total_duration_ns": 2052490000,
+        "load_duration_ns": 2084584,
+        "prompt_eval_count": 1142,
+        "prompt_eval_duration_ns": 831723000,
+        "eval_count": 36,
+        "eval_duration_ns": 1211779000
+      }
+    },
+    {
+      "problem_id": "chal-155",
+      "operation_type": "Subtraction",
+      "input_kind": "svamp_body_plus_question",
+      "gold_answer": 2.0,
+      "raw_result": "2",
+      "outcome": "correct",
+      "latency_ms": 2144.235667,
+      "agent_stats": {
+        "llm_turns": 2,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "no_tool_answers": 0,
+        "max_steps_exceeded": 0,
+        "total_duration_ns": 2133782791,
+        "load_duration_ns": 3358625,
+        "prompt_eval_count": 1257,
+        "prompt_eval_duration_ns": 1077931000,
+        "eval_count": 35,
+        "eval_duration_ns": 1040921000
+      }
+    },
+    {
+      "problem_id": "chal-194",
+      "operation_type": "Subtraction",
+      "input_kind": "svamp_body_plus_question",
+      "gold_answer": 21.0,
+      "raw_result": "21",
+      "outcome": "correct",
+      "latency_ms": 1895.205375,
+      "agent_stats": {
+        "llm_turns": 2,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "no_tool_answers": 0,
+        "max_steps_exceeded": 0,
+        "total_duration_ns": 1868432042,
+        "load_duration_ns": 3040292,
+        "prompt_eval_count": 1193,
+        "prompt_eval_duration_ns": 883837000,
+        "eval_count": 35,
+        "eval_duration_ns": 968499000
+      }
+    },
+    {
+      "problem_id": "chal-619",
+      "operation_type": "Addition",
+      "input_kind": "svamp_body_plus_question",
+      "gold_answer": 64.0,
+      "raw_result": "64",
+      "outcome": "correct",
+      "latency_ms": 1543.729542,
+      "agent_stats": {
+        "llm_turns": 2,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "no_tool_answers": 0,
+        "max_steps_exceeded": 0,
+        "total_duration_ns": 1531049292,
+        "load_duration_ns": 2741333,
+        "prompt_eval_count": 1065,
+        "prompt_eval_duration_ns": 576972000,
+        "eval_count": 35,
+        "eval_duration_ns": 939134000
+      }
+    },
+    {
+      "problem_id": "chal-198",
+      "operation_type": "Subtraction",
+      "input_kind": "svamp_body_plus_question",
+      "gold_answer": 2.0,
+      "raw_result": "2",
+      "outcome": "correct",
+      "latency_ms": 1848.139166,
+      "agent_stats": {
+        "llm_turns": 2,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "no_tool_answers": 0,
+        "max_steps_exceeded": 0,
+        "total_duration_ns": 1840451584,
+        "load_duration_ns": 3319875,
+        "prompt_eval_count": 1201,
+        "prompt_eval_duration_ns": 838873000,
+        "eval_count": 35,
+        "eval_duration_ns": 986629000
+      }
+    },
+    {
+      "problem_id": "chal-766",
+      "operation_type": "Common-Division",
+      "input_kind": "svamp_body_plus_question",
+      "gold_answer": 29.0,
+      "raw_result": "**Answer:** 29 \u092c\u093e\u0902\u0938 \u0914\u0930 \u0932\u0917\u092d\u0917 0.66 \u0938\u0902\u0924\u0930\u0947 \u092a\u094d\u0930\u0924\u093f \u0938\u092e\u0942\u0939 \u0939\u0948\u0902\u0964",
+      "outcome": "format_failure",
+      "latency_ms": 4111.278583,
+      "agent_stats": {
+        "llm_turns": 3,
+        "tool_calls": 2,
+        "tool_errors": 0,
+        "no_tool_answers": 0,
+        "max_steps_exceeded": 0,
+        "total_duration_ns": 4089531709,
+        "load_duration_ns": 5028750,
+        "prompt_eval_count": 1811,
+        "prompt_eval_duration_ns": 1054663000,
+        "eval_count": 101,
+        "eval_duration_ns": 3010135000
+      }
+    },
+    {
+      "problem_id": "chal-73",
+      "operation_type": "Addition",
+      "input_kind": "svamp_body_plus_question",
+      "gold_answer": 8.0,
+      "raw_result": "8",
+      "outcome": "correct",
+      "latency_ms": 1709.95475,
+      "agent_stats": {
+        "llm_turns": 2,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "no_tool_answers": 0,
+        "max_steps_exceeded": 0,
+        "total_duration_ns": 1695114876,
+        "load_duration_ns": 2906667,
+        "prompt_eval_count": 1099,
+        "prompt_eval_duration_ns": 696513000,
+        "eval_count": 35,
+        "eval_duration_ns": 984055000
+      }
+    },
+    {
+      "problem_id": "chal-782",
+      "operation_type": "Subtraction",
+      "input_kind": "svamp_body_plus_question",
+      "gold_answer": 28.0,
+      "raw_result": "28",
+      "outcome": "correct",
+      "latency_ms": 2042.871542,
+      "agent_stats": {
+        "llm_turns": 2,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "no_tool_answers": 0,
+        "max_steps_exceeded": 0,
+        "total_duration_ns": 2028817125,
+        "load_duration_ns": 2814666,
+        "prompt_eval_count": 1257,
+        "prompt_eval_duration_ns": 979104000,
+        "eval_count": 35,
+        "eval_duration_ns": 1036015000
+      }
+    },
+    {
+      "problem_id": "chal-134",
+      "operation_type": "Subtraction",
+      "input_kind": "svamp_body_plus_question",
+      "gold_answer": 1.0,
+      "raw_result": "-1",
+      "outcome": "wrong_answer",
+      "latency_ms": 1896.789791,
+      "agent_stats": {
+        "llm_turns": 2,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "no_tool_answers": 0,
+        "max_steps_exceeded": 0,
+        "total_duration_ns": 1881965958,
+        "load_duration_ns": 4329042,
+        "prompt_eval_count": 1226,
+        "prompt_eval_duration_ns": 900101000,
+        "eval_count": 36,
+        "eval_duration_ns": 963018000
+      }
+    },
+    {
+      "problem_id": "chal-693",
+      "operation_type": "Subtraction",
+      "input_kind": "svamp_body_plus_question",
+      "gold_answer": 2.0,
+      "raw_result": "134",
+      "outcome": "wrong_answer",
+      "latency_ms": 1884.54625,
+      "agent_stats": {
+        "llm_turns": 2,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "no_tool_answers": 0,
+        "max_steps_exceeded": 0,
+        "total_duration_ns": 1870426584,
+        "load_duration_ns": 3276834,
+        "prompt_eval_count": 1231,
+        "prompt_eval_duration_ns": 918666000,
+        "eval_count": 35,
+        "eval_duration_ns": 935706000
+      }
+    },
+    {
+      "problem_id": "chal-372",
+      "operation_type": "Subtraction",
+      "input_kind": "svamp_body_plus_question",
+      "gold_answer": 337.0,
+      "raw_result": "1141",
+      "outcome": "wrong_answer",
+      "latency_ms": 1667.320791,
+      "agent_stats": {
+        "llm_turns": 2,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "no_tool_answers": 0,
+        "max_steps_exceeded": 0,
+        "total_duration_ns": 1652427124,
+        "load_duration_ns": 2499499,
+        "prompt_eval_count": 1118,
+        "prompt_eval_duration_ns": 647932000,
+        "eval_count": 36,
+        "eval_duration_ns": 992817000
+      }
+    },
+    {
+      "problem_id": "chal-408",
+      "operation_type": "Subtraction",
+      "input_kind": "svamp_body_plus_question",
+      "gold_answer": 101.0,
+      "raw_result": "101",
+      "outcome": "correct",
+      "latency_ms": 1677.571,
+      "agent_stats": {
+        "llm_turns": 2,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "no_tool_answers": 0,
+        "max_steps_exceeded": 0,
+        "total_duration_ns": 1662452834,
+        "load_duration_ns": 1747251,
+        "prompt_eval_count": 1135,
+        "prompt_eval_duration_ns": 659980000,
+        "eval_count": 35,
+        "eval_duration_ns": 993945000
+      }
+    },
+    {
+      "problem_id": "chal-681",
+      "operation_type": "Addition",
+      "input_kind": "svamp_body_plus_question",
+      "gold_answer": 105.0,
+      "raw_result": "105",
+      "outcome": "correct",
+      "latency_ms": 2124.102667,
+      "agent_stats": {
+        "llm_turns": 2,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "no_tool_answers": 0,
+        "max_steps_exceeded": 0,
+        "total_duration_ns": 2109658876,
+        "load_duration_ns": 1804250,
+        "prompt_eval_count": 1321,
+        "prompt_eval_duration_ns": 1146437000,
+        "eval_count": 35,
+        "eval_duration_ns": 954288000
+      }
+    },
+    {
+      "problem_id": "chal-376",
+      "operation_type": "Multiplication",
+      "input_kind": "svamp_body_plus_question",
+      "gold_answer": 152.0,
+      "raw_result": "12416",
+      "outcome": "wrong_answer",
+      "latency_ms": 3643.536167,
+      "agent_stats": {
+        "llm_turns": 4,
+        "tool_calls": 3,
+        "tool_errors": 0,
+        "no_tool_answers": 0,
+        "max_steps_exceeded": 0,
+        "total_duration_ns": 3606782959,
+        "load_duration_ns": 3352708,
+        "prompt_eval_count": 2643,
+        "prompt_eval_duration_ns": 1256989000,
+        "eval_count": 81,
+        "eval_duration_ns": 2333568000
+      }
+    },
+    {
+      "problem_id": "chal-82",
+      "operation_type": "Common-Division",
+      "input_kind": "svamp_body_plus_question",
+      "gold_answer": 7.0,
+      "raw_result": "7",
+      "outcome": "correct",
+      "latency_ms": 1896.244291,
+      "agent_stats": {
+        "llm_turns": 2,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "no_tool_answers": 0,
+        "max_steps_exceeded": 0,
+        "total_duration_ns": 1882665625,
+        "load_duration_ns": 1788208,
+        "prompt_eval_count": 1153,
+        "prompt_eval_duration_ns": 885996000,
+        "eval_count": 35,
+        "eval_duration_ns": 987831000
+      }
+    },
+    {
+      "problem_id": "chal-860",
+      "operation_type": "Multiplication",
+      "input_kind": "svamp_body_plus_question",
+      "gold_answer": 210.0,
+      "raw_result": "210",
+      "outcome": "correct",
+      "latency_ms": 1693.214916,
+      "agent_stats": {
+        "llm_turns": 2,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "no_tool_answers": 0,
+        "max_steps_exceeded": 0,
+        "total_duration_ns": 1679849625,
+        "load_duration_ns": 2540709,
+        "prompt_eval_count": 1145,
+        "prompt_eval_duration_ns": 673415999,
+        "eval_count": 35,
+        "eval_duration_ns": 992233000
+      }
+    },
+    {
+      "problem_id": "chal-259",
+      "operation_type": "Addition",
+      "input_kind": "svamp_body_plus_question",
+      "gold_answer": 40.0,
+      "raw_result": "40",
+      "outcome": "correct",
+      "latency_ms": 1854.568125,
+      "agent_stats": {
+        "llm_turns": 2,
+        "tool_calls": 1,
+        "tool_errors": 0,
+        "no_tool_answers": 0,
+        "max_steps_exceeded": 0,
+        "total_duration_ns": 1839411375,
+        "load_duration_ns": 3355666,
+        "prompt_eval_count": 1195,
+        "prompt_eval_duration_ns": 830577999,
+        "eval_count": 35,
+        "eval_duration_ns": 991343000
+      }
+    }
+  ]
+}

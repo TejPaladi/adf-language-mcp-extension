@@ -38,6 +38,7 @@ from mcp_agent import (  # noqa: E402
 )
 from mcp_client import connect  # noqa: E402
 
+from groq_limits import RateLimitState, chat_groq_options, with_rate_limit_waits  # noqa: E402
 from language_agent import run_equation_agent_with_language_prompt, run_language_agent  # noqa: E402
 from multilingual_data import LANGUAGES, MultilingualDataError, load_language_rows  # noqa: E402
 
@@ -51,7 +52,15 @@ def parse_args() -> argparse.Namespace:
         help="Equation input (upstream condition) or original SVAMP word-problem input.",
     )
     parser.add_argument("--provider", required=True, choices=("groq", "ollama"))
-    parser.add_argument("--model", help="Optional Ollama model; uses upstream default when omitted.")
+    parser.add_argument(
+        "--model",
+        help="Optional model. Ollama: defaults to the first ADF agent model. Groq: defaults to config_llm.json.",
+    )
+    parser.add_argument(
+        "--groq-service-tier",
+        choices=("on_demand", "flex", "auto"),
+        help="Optional Groq service tier. 'flex' needs a paid Groq plan and has higher rate limits.",
+    )
     parser.add_argument(
         "--language",
         choices=tuple(LANGUAGES),
@@ -155,6 +164,9 @@ def bounded_ollama_chat(messages, tools, *, model: str, temperature: float, conf
     return assistant_message, content, tool_calls, stats
 
 
+RATE_LIMITS = RateLimitState()
+
+
 def build_backend(args: argparse.Namespace, config: dict[str, Any]):
     """Reuse the original provider adapters and configuration."""
 
@@ -169,7 +181,18 @@ def build_backend(args: argparse.Namespace, config: dict[str, Any]):
             # This exists only in this Python process. The key is not written
             # into a result file, notebook, source file, or shell history.
             os.environ["GROQ_API_KEY"] = key
-        return partial(chat_groq, temperature=temperature), groq_tool_message, config["model"], temperature
+        model = args.model or config["model"]
+        if model == config["model"] and not args.groq_service_tier:
+            base = partial(chat_groq, temperature=temperature)  # unchanged upstream request
+        else:
+            base = partial(
+                chat_groq_options,
+                temperature=temperature,
+                cfg=load_llm_config(),
+                model=model,
+                service_tier=args.groq_service_tier,
+            )
+        return with_rate_limit_waits(base, RATE_LIMITS), groq_tool_message, model, temperature
 
     model = args.model or config["ollama_agent_models"][0]
     return (
@@ -330,6 +353,12 @@ def main() -> None:
                 "checkpoint_every": args.checkpoint_every,
                 "ollama_timeout_seconds": args.ollama_timeout if args.provider == "ollama" else None,
                 "max_consecutive_api_errors": args.max_consecutive_api_errors,
+                "groq_service_tier": args.groq_service_tier if args.provider == "groq" else None,
+                "groq_rate_limit": (
+                    {"retries": RATE_LIMITS.retries, "waited_seconds": round(RATE_LIMITS.waited_seconds, 3)}
+                    if args.provider == "groq"
+                    else None
+                ),
             },
             "run_status": status,
             "run_progress": {"completed_records": len(attempts), "target_records": len(data), "elapsed_seconds": round(elapsed, 6)},
@@ -344,6 +373,7 @@ def main() -> None:
             tools = tools_for_llm(session)
             for row in remaining:
                 item_started = time.perf_counter()
+                waited_before = RATE_LIMITS.waited_seconds
                 if args.condition == "author_equation" and args.system_prompt == "extension":
                     raw_result, agent_stats = run_equation_agent_with_language_prompt(
                         row["Equation"], session, chat, tool_message, tools, config["agent_max_steps"]
@@ -360,6 +390,10 @@ def main() -> None:
                     )
                     input_kind = "svamp_body_plus_question"
 
+                if RATE_LIMITS.daily_limit_reached:
+                    # The unfinished problem is not scored; --resume runs it again.
+                    status = "paused_daily_limit"
+                    break
                 attempt = {
                     "problem_id": row["ID"],
                     "operation_type": row["Type"],
@@ -367,7 +401,10 @@ def main() -> None:
                     "gold_answer": row["Answer"],
                     "raw_result": raw_result,
                     "outcome": classify_result(raw_result, row["Answer"]),
-                    "latency_ms": round(1000 * (time.perf_counter() - item_started), 6),
+                    # Time spent waiting for a Groq rate limit is not model latency.
+                    "latency_ms": round(
+                        1000 * (time.perf_counter() - item_started - (RATE_LIMITS.waited_seconds - waited_before)), 6
+                    ),
                     "agent_stats": agent_stats,
                 }
                 attempts.append(attempt)
