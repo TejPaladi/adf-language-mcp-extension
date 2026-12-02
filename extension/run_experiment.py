@@ -38,7 +38,7 @@ from mcp_agent import (  # noqa: E402
 )
 from mcp_client import connect  # noqa: E402
 
-from language_agent import run_language_agent  # noqa: E402
+from language_agent import run_equation_agent_with_language_prompt, run_language_agent  # noqa: E402
 from multilingual_data import LANGUAGES, MultilingualDataError, load_language_rows  # noqa: E402
 
 
@@ -96,6 +96,12 @@ def parse_args() -> argparse.Namespace:
         type=float,
         default=30.0,
         help="Per Ollama chat request timeout in seconds (default: 30).",
+    )
+    parser.add_argument(
+        "--system-prompt",
+        choices=("upstream", "extension"),
+        default="upstream",
+        help="author_equation only: 'extension' uses the word-problem system prompt as a prompt control.",
     )
     parser.add_argument(
         "--max-consecutive-api-errors",
@@ -241,6 +247,8 @@ def main() -> None:
         raise SystemExit("--ollama-timeout must be positive.")
     if args.max_consecutive_api_errors < 1:
         raise SystemExit("--max-consecutive-api-errors must be at least 1.")
+    if args.condition == "language_extension" and args.system_prompt != "upstream":
+        raise SystemExit("--system-prompt applies only to author_equation; language_extension always uses its own prompt.")
     if args.condition == "author_equation" and args.language != "en":
         raise SystemExit("--language applies only to language_extension; author_equation always uses canonical equations.")
 
@@ -267,6 +275,11 @@ def main() -> None:
         }
     data = select_rows(language_rows, args.limit, args.sample, args.seed)
 
+    prompt_label = (
+        "extension word-problem prompt (prompt control)"
+        if args.system_prompt == "extension"
+        else ("upstream ADF prompt" if args.condition == "author_equation" else "extension word-problem prompt")
+    )
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     output = args.output or RESULTS_DIR / f"{run_id}_{args.condition}_{args.provider}.json"
@@ -278,7 +291,9 @@ def main() -> None:
             raise SystemExit(f"Output already exists: {output}. Use --resume to continue it.")
         previous = json.loads(output.read_text(encoding="utf-8"))
         expected = {"architecture": "mcp_agent", "condition": args.condition, "provider": args.provider, "model": model}
-        if any(previous.get(key) != value for key, value in expected.items()):
+        if any(previous.get(key) != value for key, value in expected.items()) or previous.get(
+            "system_prompt", prompt_label
+        ) != prompt_label:
             raise SystemExit(f"Cannot resume incompatible result file: {output}")
         attempts = previous.get("attempts", [])
         elapsed_before = float(previous.get("run_progress", {}).get("elapsed_seconds", 0.0))
@@ -300,6 +315,7 @@ def main() -> None:
             "model": model,
             "temperature": temperature,
             "input_language": language_metadata,
+            "system_prompt": prompt_label,
             "sample": {
                 "method": "first_n" if args.sample == "first" else "random_without_replacement",
                 "seed": args.seed if args.sample == "random" else None,
@@ -328,7 +344,12 @@ def main() -> None:
             tools = tools_for_llm(session)
             for row in remaining:
                 item_started = time.perf_counter()
-                if args.condition == "author_equation":
+                if args.condition == "author_equation" and args.system_prompt == "extension":
+                    raw_result, agent_stats = run_equation_agent_with_language_prompt(
+                        row["Equation"], session, chat, tool_message, tools, config["agent_max_steps"]
+                    )
+                    input_kind = "canonical_equation"
+                elif args.condition == "author_equation":
                     raw_result, agent_stats = run_agent(
                         row["Equation"], session, chat, tool_message, tools, config["agent_max_steps"]
                     )

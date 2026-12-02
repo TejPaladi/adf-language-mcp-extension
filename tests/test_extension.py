@@ -14,7 +14,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "extension"))
 
 from direct_language import DIRECT_SYSTEM_PROMPT, direct_word_problem_message
-from language_agent import LANGUAGE_SYSTEM_PROMPT, run_language_agent, word_problem_message
+from language_agent import (
+    LANGUAGE_SYSTEM_PROMPT,
+    run_equation_agent_with_language_prompt,
+    run_language_agent,
+    word_problem_message,
+)
 from multilingual_data import MultilingualDataError, dataset_sha256, load_language_rows, validate_translation_records
 from prepare_multilingual_svamp import protect_numbers, restore_numbers
 from run_experiment import is_provider_api_error, select_rows
@@ -78,6 +83,25 @@ class LanguageAgentTests(unittest.TestCase):
         self.assertEqual(stats["llm_turns"], 2)
         self.assertEqual(stats["tool_calls"], 1)
         self.assertEqual(stats["total_tokens"], 7)
+
+    def test_prompt_control_changes_only_the_system_prompt(self) -> None:
+        import mcp_agent  # upstream equation agent
+
+        seen: dict[str, list] = {}
+
+        def capture(label):
+            def chat(messages, tools):
+                seen[label] = [dict(message) for message in messages]
+                return {"role": "assistant", "content": "8"}, "8", [], {}
+            return chat
+
+        tool_message = lambda call, output: {"role": "tool", "content": output}  # noqa: E731
+        mcp_agent.run_agent("( 5.0 + 3.0 )", object(), capture("upstream"), tool_message, [], 1)
+        run_equation_agent_with_language_prompt("( 5.0 + 3.0 )", object(), capture("control"), tool_message, [], 1)
+
+        self.assertEqual(seen["upstream"][1], seen["control"][1])  # identical equation user message
+        self.assertEqual(seen["upstream"][0]["content"], mcp_agent.SYSTEM_PROMPT)
+        self.assertEqual(seen["control"][0]["content"], LANGUAGE_SYSTEM_PROMPT)
 
 
 class DirectLanguageTests(unittest.TestCase):

@@ -46,6 +46,38 @@ def run_language_agent(
         {"role": "system", "content": LANGUAGE_SYSTEM_PROMPT},
         {"role": "user", "content": word_problem_message(body, question)},
     ]
+    return _agent_loop(messages, session, chat, tool_message, tools, max_steps)
+
+
+def run_equation_agent_with_language_prompt(
+    equation: str,
+    session: Any,
+    chat: Callable[..., tuple[dict[str, Any], str, list[dict[str, Any]], dict[str, int]]],
+    tool_message: Callable[[dict[str, Any], str], dict[str, Any]],
+    tools: list[dict[str, Any]],
+    max_steps: int = 6,
+) -> tuple[str | None, dict[str, int]]:
+    """Prompt control: the upstream equation input with the extension's system prompt.
+
+    The user message is formatted exactly as in ``upstream_adf`` (``QUESTION: ...``),
+    so the only difference from the upstream equation condition is the system prompt.
+    """
+
+    messages = [
+        {"role": "system", "content": LANGUAGE_SYSTEM_PROMPT},
+        {"role": "user", "content": f"QUESTION: {equation}\nANSWER:"},
+    ]
+    return _agent_loop(messages, session, chat, tool_message, tools, max_steps)
+
+
+def _agent_loop(
+    messages: list[dict[str, Any]],
+    session: Any,
+    chat: Callable[..., tuple[dict[str, Any], str, list[dict[str, Any]], dict[str, int]]],
+    tool_message: Callable[[dict[str, Any], str], dict[str, Any]],
+    tools: list[dict[str, Any]],
+    max_steps: int,
+) -> tuple[str | None, dict[str, int]]:
     stats: dict[str, int] = {
         "llm_turns": 0,
         "tool_calls": 0,
