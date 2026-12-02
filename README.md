@@ -21,6 +21,28 @@ One record from the dataset, in the two forms the model can receive:
 
 Both are scored against the same exact answer (`1`). The word problem includes numbers the model must ignore (6 and 5). In the agent setup, four MCP tools (`add`, `subtract`, `multiply`, `divide`) do the arithmetic. The model has to understand the problem, call the tools, and reply with only the number.
 
+## ADF agent vs. this project's agent
+
+The tools, the agent loop and the scorer are reused from ADF without changes. Only the input and the prompt change.
+
+| | ADF agent (*Doing Less with More*) | This project's agent |
+| --- | --- | --- |
+| Input | Equation, e.g. `QUESTION: ( 8.0 - 7.0 )` | Word problem (body + question), with no equation |
+| Languages | Equation only | English, Arabic, Chinese, French, Russian, Spanish |
+| Model's job | Call a tool for each operation in the equation | Read the problem, choose the numbers and operations, then call the tools |
+| System prompt | "You are a calculator agent. Use the provided tools for every arithmetic operation, one operation per tool call. When you have the final result, reply with ONLY the final numerical value…" | Same, plus: *The word problem may be written in any provided language. Read it and determine the arithmetic needed.* and *Do not calculate an operation yourself.* |
+| MCP tools | `add`, `subtract`, `multiply`, `divide` | Same server, unchanged |
+| Agent loop | Up to 6 model turns, tool results fed back | Same loop |
+| Scoring | Strict: reply must be only the correct number | Same scorer |
+| Code | [`upstream_adf/code/mcp_agent.py`](upstream_adf/code/mcp_agent.py) | [`extension/language_agent.py`](extension/language_agent.py) |
+
+```text
+ADF:           equation  ──►  LLM ⇄ MCP calculator tools  ──►  number
+This project:  word problem (any of 6 languages)  ──►  LLM ⇄ same MCP tools  ──►  number
+```
+
+Because the prompt also changed, Experiment 5 gives the ADF equation input with the new prompt. This separates the prompt's effect from the word problem's effect.
+
 ## Experiments
 
 | # | Experiment | Input | Models | Problems | Temperature | Results |
